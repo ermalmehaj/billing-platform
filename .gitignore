@@ -10,3 +10,8 @@ target/
 # Local config and secrets
 .env
 *.local.properties
+
+# Claude Code (personal files)
+CLAUDE.local.md
+.claude/settings.local.json
+.claude/worktrees/
