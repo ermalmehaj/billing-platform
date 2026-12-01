@@ -1,6 +1,7 @@
 package dev.billing.money;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.math.BigDecimal;
 import java.util.Currency;
@@ -9,6 +10,7 @@ import org.junit.jupiter.api.Test;
 class MoneyTest {
 
     private static final Currency EUR = Currency.getInstance("EUR");
+    private static final Currency USD = Currency.getInstance("USD");
 
     @Test
     void addsAmountsInTheSameCurrency() {
@@ -18,5 +20,14 @@ class MoneyTest {
         Money sum = hundred.add(fifty);
 
         assertThat(sum).isEqualTo(new Money(new BigDecimal("150.00"), EUR));
+    }
+
+    @Test
+    void refusesToAddDifferentCurrencies() {
+        Money euros = new Money(new BigDecimal("100.00"), EUR);
+        Money dollars = new Money(new BigDecimal("50.00"), USD);
+
+        assertThatThrownBy(() -> euros.add(dollars))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 }

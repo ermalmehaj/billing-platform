@@ -6,6 +6,9 @@ import java.util.Currency;
 public record Money(BigDecimal amount, Currency currency) {
 
     public Money add(Money other) {
-        return new Money(amount.add(other.amount()), currency);
+        if (!currency.equals(other.currency)) {
+            throw new IllegalArgumentException("Cannot add " + other.currency + " to " + currency);
+        }
+        return new Money(amount.add(other.amount), currency);
     }
 }
