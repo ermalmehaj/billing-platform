@@ -30,4 +30,12 @@ class MoneyTest {
         assertThatThrownBy(() -> euros.add(dollars))
                 .isInstanceOf(IllegalArgumentException.class);
     }
+
+    @Test
+    void treatsTenAndTenPointZeroAsEqual(){
+        Money oneZero = new Money(new BigDecimal("10.0"), EUR);
+        Money twoZeros = new Money(new BigDecimal("10.00"), EUR);
+
+        assertThat(oneZero).isEqualTo(twoZeros);
+    }
 }

@@ -5,6 +5,10 @@ import java.util.Currency;
 
 public record Money(BigDecimal amount, Currency currency) {
 
+    public Money {
+        amount = amount.setScale(currency.getDefaultFractionDigits());
+    }
+
     public Money add(Money other) {
         if (!currency.equals(other.currency)) {
             throw new IllegalArgumentException("Cannot add " + other.currency + " to " + currency);
