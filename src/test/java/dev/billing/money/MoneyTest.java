@@ -32,10 +32,18 @@ class MoneyTest {
     }
 
     @Test
-    void treatsTenAndTenPointZeroAsEqual(){
+    void treatsTenAndTenPointZeroAsEqual() {
         Money oneZero = new Money(new BigDecimal("10.0"), EUR);
         Money twoZeros = new Money(new BigDecimal("10.00"), EUR);
 
         assertThat(oneZero).isEqualTo(twoZeros);
+    }
+
+    @Test
+    void refusesMoreDecimalPlacesThanTheCurrencyAllows() {
+        BigDecimal tooPrecise = new BigDecimal("10.005");
+
+        assertThatThrownBy(() -> new Money(tooPrecise, EUR))
+                .isInstanceOf(ArithmeticException.class);
     }
 }
