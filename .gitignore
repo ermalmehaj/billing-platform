@@ -7,6 +7,9 @@ target/
 # macOS
 .DS_Store
 
+#Vim
+*.swp
+
 # Local config and secrets
 .env
 *.local.properties
@@ -15,3 +18,4 @@ target/
 CLAUDE.local.md
 .claude/settings.local.json
 .claude/worktrees/
+
