@@ -1,0 +1,25 @@
+package dev.billing.ledger;
+
+import dev.billing.money.Money;
+import java.math.BigDecimal;
+import java.util.Currency;
+import java.util.List;
+import java.util.UUID;
+
+public class Ledger {
+
+    private static final Currency EUR = Currency.getInstance("EUR");
+
+    private final List<LedgerEntry> entries;
+
+    public Ledger(List<LedgerEntry> entries) {
+        this.entries = List.copyOf(entries);
+    }
+
+    public Money balanceOf(UUID accountId) {
+        return entries.stream()
+                .filter(entry -> entry.accountId().equals(accountId))
+                .map(entry -> entry.amount())
+                .reduce(new Money(BigDecimal.ZERO, EUR), (total, amount) -> total.add(amount));// your three steps
+    }
+}
