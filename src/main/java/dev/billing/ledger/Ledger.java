@@ -3,6 +3,7 @@ package dev.billing.ledger;
 import dev.billing.money.Money;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Currency;
 import java.util.List;
 import java.util.UUID;
@@ -14,7 +15,11 @@ public class Ledger {
     private final List<LedgerEntry> entries;
 
     public Ledger(List<LedgerEntry> entries) {
-        this.entries = List.copyOf(entries);
+        this.entries = new ArrayList<>(entries);
+    }
+
+    public void post(LedgerEntry entry) {
+        entries.add(entry);
     }
 
     public Money balanceOf(UUID accountId) {

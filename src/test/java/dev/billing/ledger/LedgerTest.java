@@ -54,6 +54,15 @@ class LedgerTest {
         assertThat(balance).isEqualTo(new Money(new BigDecimal("100.00"), EUR));
     }
 
+    @Test
+    void postedEntryCountsInTheBalance() {
+        Ledger ledger = new Ledger(List.of());
+
+        ledger.post(entry(ACCOUNT, EntryType.BILL, "100"));
+
+        assertThat(ledger.balanceOf(ACCOUNT)).isEqualTo(new Money(new BigDecimal("100.00"), EUR));
+    }
+
     private static LedgerEntry entry(UUID accountId, EntryType type, String amount) {
         return entry(accountId, type, amount, LocalDate.of(2026, 3, 1));
     }
