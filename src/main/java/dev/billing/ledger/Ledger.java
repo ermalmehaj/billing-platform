@@ -2,6 +2,7 @@ package dev.billing.ledger;
 
 import dev.billing.money.Money;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Currency;
 import java.util.List;
 import java.util.UUID;
@@ -20,6 +21,14 @@ public class Ledger {
         return entries.stream()
                 .filter(entry -> entry.accountId().equals(accountId))
                 .map(entry -> entry.amount())
-                .reduce(new Money(BigDecimal.ZERO, EUR), (total, amount) -> total.add(amount));// your three steps
+                .reduce(new Money(BigDecimal.ZERO, EUR), (total, amount) -> total.add(amount));
+    }
+
+    public Money balanceOf(UUID accountId, LocalDate asOf) {
+        return entries.stream()
+                .filter(entry -> entry.accountId().equals(accountId))
+                .filter(entry -> !entry.valueDate().isAfter(asOf))
+                .map(entry -> entry.amount())
+                .reduce(new Money(BigDecimal.ZERO, EUR), (total, amount) -> total.add(amount));
     }
 }

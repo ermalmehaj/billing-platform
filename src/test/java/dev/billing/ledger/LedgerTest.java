@@ -31,12 +31,39 @@ class LedgerTest {
         assertThat(balance).isEqualTo(new Money(new BigDecimal("70.00"), EUR));
     }
 
+    @Test
+    void balanceAsOfADateCountsOnlyEntriesUpToThatDate() {
+        Ledger ledger = new Ledger(List.of(
+                entry(ACCOUNT, EntryType.BILL, "100", LocalDate.of(2026, 3, 1)),
+                entry(ACCOUNT, EntryType.PAYMENT, "-50", LocalDate.of(2026, 3, 10)),
+                entry(ACCOUNT, EntryType.BILL, "100", LocalDate.of(2026, 3, 20)),
+                entry(ACCOUNT, EntryType.PAYMENT, "-80", LocalDate.of(2026, 4, 1))));
+
+        Money balance = ledger.balanceOf(ACCOUNT, LocalDate.of(2026, 3, 15));
+
+        assertThat(balance).isEqualTo(new Money(new BigDecimal("50.00"), EUR));
+    }
+
+    @Test
+    void balanceAsOfADateIncludesEntriesOnThatDate() {
+        Ledger ledger = new Ledger(List.of(
+                entry(ACCOUNT, EntryType.BILL, "100", LocalDate.of(2026, 3, 15))));
+
+        Money balance = ledger.balanceOf(ACCOUNT, LocalDate.of(2026, 3, 15));
+
+        assertThat(balance).isEqualTo(new Money(new BigDecimal("100.00"), EUR));
+    }
+
     private static LedgerEntry entry(UUID accountId, EntryType type, String amount) {
+        return entry(accountId, type, amount, LocalDate.of(2026, 3, 1));
+    }
+
+    private static LedgerEntry entry(UUID accountId, EntryType type, String amount, LocalDate valueDate) {
         return new LedgerEntry(
                 UUID.randomUUID(),
                 accountId,
                 Instant.now(),
-                LocalDate.of(2026, 3, 1),
+                valueDate,
                 new Money(new BigDecimal(amount), EUR),
                 type,
                 null);
