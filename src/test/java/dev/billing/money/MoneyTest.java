@@ -46,4 +46,11 @@ class MoneyTest {
         assertThatThrownBy(() -> new Money(tooPrecise, EUR))
                 .isInstanceOf(ArithmeticException.class);
     }
+
+    @Test
+    void negateFlipsTheSign() {
+        Money money = new Money(new BigDecimal("100.00"), EUR);
+
+        assertThat(money.negate()).isEqualTo(new Money(new BigDecimal("-100.00"), EUR));
+    }
 }

@@ -63,6 +63,17 @@ class LedgerTest {
         assertThat(ledger.balanceOf(ACCOUNT)).isEqualTo(new Money(new BigDecimal("100.00"), EUR));
     }
 
+    @Test
+    void reversingAnEntryCancelsItInTheBalance() {
+        LedgerEntry bill = entry(ACCOUNT, EntryType.BILL, "100");
+        Ledger ledger = new Ledger(List.of());
+        ledger.post(bill);
+
+        ledger.reverse(bill.id());
+
+        assertThat(ledger.balanceOf(ACCOUNT)).isEqualTo(new Money(new BigDecimal("0.00"), EUR));
+    }
+
     private static LedgerEntry entry(UUID accountId, EntryType type, String amount) {
         return entry(accountId, type, amount, LocalDate.of(2026, 3, 1));
     }

@@ -15,4 +15,8 @@ public record Money(BigDecimal amount, Currency currency) {
         }
         return new Money(amount.add(other.amount), currency);
     }
+
+    public Money negate() {
+        return new Money(amount.negate(), currency);
+    }
 }

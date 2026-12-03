@@ -2,6 +2,7 @@ package dev.billing.ledger;
 
 import dev.billing.money.Money;
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Currency;
@@ -20,6 +21,23 @@ public class Ledger {
 
     public void post(LedgerEntry entry) {
         entries.add(entry);
+    }
+
+    public void reverse(UUID entryId) {
+        LedgerEntry original = entries.stream()
+                .filter(entry -> entry.id().equals(entryId))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("No entry with id " + entryId));
+
+        LedgerEntry reversal = new LedgerEntry(
+                UUID.randomUUID(),
+                original.accountId(),
+                Instant.now(),
+                original.valueDate(),   // a storno counts from the original's value date
+                original.amount().negate(),
+                original.type(),
+                original.id());
+        post(reversal);
     }
 
     public Money balanceOf(UUID accountId) {
