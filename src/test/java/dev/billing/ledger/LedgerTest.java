@@ -1,6 +1,7 @@
 package dev.billing.ledger;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import dev.billing.money.Money;
 import java.math.BigDecimal;
@@ -72,6 +73,17 @@ class LedgerTest {
         ledger.reverse(bill.id());
 
         assertThat(ledger.balanceOf(ACCOUNT)).isEqualTo(new Money(new BigDecimal("0.00"), EUR));
+    }
+
+    @Test
+    void anEntryCannotBeReversedTwice() {
+        LedgerEntry bill = entry(ACCOUNT, EntryType.BILL, "100");
+        Ledger ledger = new Ledger(List.of());
+        ledger.post(bill);
+        ledger.reverse(bill.id());
+
+        assertThatThrownBy(() -> ledger.reverse(bill.id()))
+                .isInstanceOf(IllegalStateException.class);
     }
 
     private static LedgerEntry entry(UUID accountId, EntryType type, String amount) {

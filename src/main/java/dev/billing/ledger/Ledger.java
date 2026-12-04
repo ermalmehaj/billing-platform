@@ -29,6 +29,12 @@ public class Ledger {
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("No entry with id " + entryId));
 
+        boolean alreadyReversed = entries.stream()
+                .anyMatch(entry -> entryId.equals(entry.reverses()));
+        if (alreadyReversed) {
+            throw new IllegalStateException("Entry " + entryId + " is already reversed");
+        }
+
         LedgerEntry reversal = new LedgerEntry(
                 UUID.randomUUID(),
                 original.accountId(),
