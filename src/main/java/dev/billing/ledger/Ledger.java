@@ -23,16 +23,16 @@ public class Ledger {
         entries.add(entry);
     }
 
-    public void reverse(UUID entryId) {
+    public LedgerEntry reverse(UUID entryId) {
         LedgerEntry original = entries.stream()
                 .filter(entry -> entry.id().equals(entryId))
                 .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("No entry with id " + entryId));
+                .orElseThrow(() -> new EntryNotFoundException("No entry with id " + entryId));
 
         boolean alreadyReversed = entries.stream()
                 .anyMatch(entry -> entryId.equals(entry.reverses()));
         if (alreadyReversed) {
-            throw new IllegalStateException("Entry " + entryId + " is already reversed");
+            throw new EntryAlreadyReversedException("Entry " + entryId + " is already reversed");
         }
 
         LedgerEntry reversal = new LedgerEntry(
@@ -44,6 +44,7 @@ public class Ledger {
                 original.type(),
                 original.id());
         post(reversal);
+        return reversal;
     }
 
     public Money balanceOf(UUID accountId) {
