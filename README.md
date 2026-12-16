@@ -2,26 +2,58 @@
 
 [![CI](https://github.com/ermalmehaj/billing-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/ermalmehaj/billing-platform/actions/workflows/ci.yml)
 
-A billing and receivables platform for a fictional utility company. It bills customers, takes payments, charges interest and penalties on late balances, runs installment plans, handles disputes, and exchanges data with outside systems.
+A billing and receivables platform for a fictional utility company, built step by step with the current Java stack. All data is synthetic. The domain model draws on years of building billing and receivables systems for public-sector clients.
 
-All data is synthetic. The domain model draws on years of building billing and receivables systems for public-sector clients.
+## What works today
+
+- **Receivables ledger:** post bills and payments to an account and read its balance.
+- **Reversal instead of deletion:** a wrong entry is cancelled by posting its opposite (storno), and an entry can't be reversed twice.
+- **PostgreSQL storage,** with the schema managed by Flyway migrations.
+- **REST API** with request validation and standard error responses (RFC 9457 problem details).
+
+Planned next: payment allocation, interest and penalties, installment plans, messaging with Kafka, and deployment to AWS. Design decisions are recorded in [docs/adr](docs/adr).
 
 ## Stack
 
-- Java 25
-- Spring Boot 4.2
-- Maven (through the wrapper, so no local install is needed)
+Java 25, Spring Boot 4.2, Spring Data JPA (Hibernate), PostgreSQL 18, Flyway, JUnit 5, AssertJ, Testcontainers, Maven (through the wrapper), GitHub Actions.
+
+## API
+
+| Method | Path | Does |
+|---|---|---|
+| `GET` | `/accounts/{accountId}/balance` | current balance of an account |
+| `POST` | `/accounts/{accountId}/entries` | post a bill or a payment |
+| `POST` | `/accounts/{accountId}/entries/{entryId}/reversal` | reverse an entry |
+
+Example:
+
+```bash
+curl -i localhost:8080/accounts/11111111-1111-1111-1111-111111111111/entries \
+  -H "Content-Type: application/json" \
+  -d '{"valueDate":"2026-12-01","amount":{"amount":100.00,"currency":"EUR"},"type":"BILL"}'
+```
 
 ## Run it
 
+You need Docker. Start PostgreSQL:
+
 ```bash
-./mvnw spring-boot:run
+docker run -d --name billing-db \
+  -e POSTGRES_DB=billing -e POSTGRES_PASSWORD='replace-me' \
+  -v billing-pgdata:/var/lib/postgresql \
+  -p 127.0.0.1:5432:5432 postgres:18
 ```
 
-Then check that it is up:
+Put the same password in `secrets.local.properties` next to `pom.xml` (it's ignored by Git):
+
+```properties
+spring.datasource.password=replace-me
+```
+
+Then start the app:
 
 ```bash
-curl http://localhost:8080/actuator/health
+./mvnw spring-boot:run
 ```
 
 ## Test it
@@ -29,3 +61,5 @@ curl http://localhost:8080/actuator/health
 ```bash
 ./mvnw verify
 ```
+
+Docker must be running: the tests start their own PostgreSQL with Testcontainers.
